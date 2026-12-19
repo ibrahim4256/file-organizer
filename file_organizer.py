@@ -12,12 +12,22 @@ Standard library only: no pip install needed.
 from __future__ import annotations
 
 import shutil
+import sys
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, font as tkfont, ttk
 
 APP_TITLE = "File Organizer"
 OTHERS = "Others"
+
+
+def resource_path(name: str) -> Path:
+    """Path to a bundled file, both in source and inside a PyInstaller build."""
+    base = getattr(sys, "_MEIPASS", None)
+    if base:
+        return Path(base) / name
+    return Path(__file__).resolve().parent / name
+
 
 # Category folder name -> extensions that belong to it (lower case, with dot).
 CATEGORIES: list[tuple[str, tuple[str, ...]]] = [
@@ -443,7 +453,23 @@ class FileOrganizerApp:
 
 
 def main() -> None:
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
+                "IbrahimShams.FileOrganizer"
+            )
+        except Exception:
+            pass
+
     root = tk.Tk()
+    try:
+        icon = resource_path("icon.ico")
+        if icon.exists():
+            root.iconbitmap(default=str(icon))
+    except Exception:
+        pass
     FileOrganizerApp(root)
     root.mainloop()
 
