@@ -1,0 +1,2 @@
+# No third-party dependencies.
+# File Organizer uses only the Python standard library (tkinter, pathlib, shutil).
